@@ -2,9 +2,15 @@
 
 import argparse
 import logging
+import sys
 from pathlib import Path
 
-from world_simulation.simulator import WorldSimulator
+try:
+    from world_simulation.simulator import WorldSimulator
+except ImportError:
+    # Fallback for direct execution
+    sys.path.insert(0, str(Path(__file__).parent.parent))
+    from world_simulation.simulator import WorldSimulator
 
 
 def setup_logging(verbose: bool = False) -> None:
