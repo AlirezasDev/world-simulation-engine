@@ -46,14 +46,14 @@ Examples:
     parser.add_argument(
         "--end",
         type=int,
-        default=2026,
+        default=2000000026,
         help="End year for simulation (default: 2026)",
     )
     parser.add_argument(
         "--step",
         type=int,
-        default=100000000,
-        help="Step size in years (default: 100000000)",
+        default=10000,
+        help="Step size in years (default: 100)",
     )
     parser.add_argument(
         "--verbose",
@@ -90,22 +90,18 @@ Examples:
         
         errors = simulator.evaluate(final_state)
         
-        print("\n" + "="*60)
-        print("SIMULATION RESULTS")
-        print("="*60)
-        print("\nFinal State:")
-        print(final_state)
-        print("\nEvaluation Errors:")
-        print(errors)
-        print("\n" + "-"*60)
+        # Display formatted results
+        print(simulator.format_results(final_state, errors))
         
-        simulator.report()
+        # Generate visualizations
+        logger.info("Generating visualization reports...")
+        simulator.report(
+            path=str(args.output) if args.output else None,
+            generate_3d=True,
+            generate_detailed=True
+        )
         
-        if args.output:
-            logger.info(f"Saving results to {args.output}")
-            # Results will be saved in future enhancement
-        
-        print("="*60)
+        logger.info("Simulation and visualization completed successfully!")
         
     except Exception as e:
         logger.error(f"Simulation failed: {e}", exc_info=args.verbose)

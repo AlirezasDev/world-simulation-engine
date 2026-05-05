@@ -6,7 +6,7 @@ try:
     from world_simulation.metrics import aggregate_error, climate_error, gdp_error, population_error
     from world_simulation.physics_engine import PhysicsEngine
     from world_simulation.social_system import SocialSystem
-    from world_simulation.visualization import plot_history
+    from world_simulation.visualization import plot_history, plot_history_3d, plot_detailed_analysis
     from world_simulation.world_state import WorldState, create_initial_world_state
 except ImportError:
     from bio_system import BioSystem
@@ -14,7 +14,7 @@ except ImportError:
     from metrics import aggregate_error, climate_error, gdp_error, population_error
     from physics_engine import PhysicsEngine
     from social_system import SocialSystem
-    from visualization import plot_history
+    from visualization import plot_history, plot_history_3d, plot_detailed_analysis
     from world_state import WorldState, create_initial_world_state
 
 
@@ -101,9 +101,26 @@ class WorldSimulator:
         lines.append("\n" + "="*70)
         return "\n".join(lines)
 
-    def report(self, path: str | None = None) -> None:
-        """Generate visualization report of simulation history."""
+    def report(self, path: str | None = None, generate_3d: bool = True, generate_detailed: bool = True) -> None:
+        """Generate comprehensive visualization reports of simulation history.
+        
+        Args:
+            path: Optional file path to save figures
+            generate_3d: Whether to generate 3D visualization (default: True)
+            generate_detailed: Whether to generate detailed analysis plots (default: True)
+        """
+        print("Generating 2D visualization...")
         plot_history(self.history, path)
+        
+        if generate_3d:
+            print("Generating 3D visualization...")
+            plot_history_3d(self.history, path)
+        
+        if generate_detailed:
+            print("Generating detailed analysis plots...")
+            plot_detailed_analysis(self.history, path)
+        
+        print("Visualization reports completed!")
 
 
 if __name__ == "__main__":
