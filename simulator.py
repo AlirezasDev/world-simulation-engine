@@ -42,20 +42,67 @@ class WorldSimulator:
         return state
 
     def evaluate(self, final_state: WorldState) -> dict:
+        """Evaluate final state against historical benchmarks with detailed metrics."""
         benchmarks = {
             "population": 8_000_000_000.0,
             "gdp": 100_000.0,
             "temperature": 14.8,
         }
         errors = {
-            "population_error": population_error(final_state.human_population, benchmarks["population"]),
-            "gdp_error": gdp_error(final_state.human_gdp, benchmarks["gdp"]),
-            "climate_error": climate_error(final_state.temperature_c, benchmarks["temperature"]),
+            "population": {
+                "actual": final_state.human_population,
+                "expected": benchmarks["population"],
+                "error": population_error(final_state.human_population, benchmarks["population"]),
+            },
+            "gdp": {
+                "actual": final_state.human_gdp,
+                "expected": benchmarks["gdp"],
+                "error": gdp_error(final_state.human_gdp, benchmarks["gdp"]),
+            },
+            "climate": {
+                "actual": final_state.temperature_c,
+                "expected": benchmarks["temperature"],
+                "error": climate_error(final_state.temperature_c, benchmarks["temperature"]),
+            },
         }
-        errors["aggregate_error"] = aggregate_error(errors)
+        errors["aggregate_error"] = aggregate_error({
+            "population": errors["population"]["error"],
+            "gdp": errors["gdp"]["error"],
+            "climate": errors["climate"]["error"],
+        })
         return errors
 
+    def format_results(self, final_state: WorldState, errors: dict) -> str:
+        """Format simulation results as a readable string."""
+        lines = []
+        lines.append("\n" + "="*70)
+        lines.append("SIMULATION METRICS & EVALUATION")
+        lines.append("="*70)
+        
+        lines.append("\nFinal World State:")
+        lines.append(f"  Year: {final_state.year:,}")
+        lines.append(f"  Age: {final_state.age_years:,} years")
+        lines.append(f"  Human Population: {final_state.human_population:,.0f}")
+        lines.append(f"  Total GDP: ${final_state.human_gdp:,.0f} billion")
+        lines.append(f"  Temperature: {final_state.temperature_c:.2f}°C")
+        lines.append(f"  Biodiversity Index: {final_state.biodiversity_index:.2f}")
+        
+        lines.append("\nError Analysis:")
+        lines.append("-"*70)
+        for metric, data in errors.items():
+            if metric == "aggregate_error":
+                lines.append(f"\nAggregate Error (Combined): {data:.4f}")
+            else:
+                lines.append(f"\n{metric.replace('_', ' ').title()}:")
+                lines.append(f"  Actual: {data['actual']:.2f}")
+                lines.append(f"  Expected: {data['expected']:.2f}")
+                lines.append(f"  Error: {data['error']:.4f}")
+        
+        lines.append("\n" + "="*70)
+        return "\n".join(lines)
+
     def report(self, path: str | None = None) -> None:
+        """Generate visualization report of simulation history."""
         plot_history(self.history, path)
 
 
@@ -63,8 +110,5 @@ if __name__ == "__main__":
     simulator = WorldSimulator()
     final_state = simulator.run(start_year=-4500000000, end_year=2026, step_years=100000000)
     errors = simulator.evaluate(final_state)
-    print("Final state:")
-    print(final_state)
-    print("Evaluation errors:")
-    print(errors)
+    print(simulator.format_results(final_state, errors))
     simulator.report()
